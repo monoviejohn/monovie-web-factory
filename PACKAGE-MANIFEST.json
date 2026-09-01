@@ -1,0 +1,19 @@
+{
+  "name": "monovie-web-factory",
+  "version": "1.2.0",
+  "codename": "Connected Factory",
+  "baseInspected": "Monovie-Web-Factory-Antigravity-v1.0.0.zip",
+  "generated": "2026-08-31",
+  "major_additions": [
+    "repository bootstrap",
+    "GitHub CLI integration",
+    "real project starter templates",
+    "GitHub Actions",
+    "Antigravity plugin",
+    "custom agents",
+    "safety hooks",
+    "MCP integration architecture",
+    "create-project workflow",
+    "factory preflight"
+  ]
+}

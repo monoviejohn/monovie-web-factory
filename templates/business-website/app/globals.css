@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 30 25% 97%;
+    --foreground: 150 15% 12%;
+    --primary: 160 45% 24%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 30 20% 92%;
+    --secondary-foreground: 150 15% 12%;
+    --muted: 30 20% 92%;
+    --muted-foreground: 150 8% 38%;
+    --accent: 30 45% 88%;
+    --accent-foreground: 150 15% 12%;
+    --border: 30 15% 86%;
+    --radius: 0.4rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

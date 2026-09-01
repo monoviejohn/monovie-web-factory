@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+!.env.local.example
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+*.log

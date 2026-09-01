@@ -1,0 +1,55 @@
+{
+  "factoryName": "Monovie Web Factory",
+  "version": "1.2.0",
+  "codename": "Connected Factory",
+  "defaultStack": {
+    "framework": "Next.js",
+    "language": "TypeScript",
+    "styling": "Tailwind CSS",
+    "ui": "shadcn/ui",
+    "icons": "Lucide",
+    "database": "PostgreSQL",
+    "databasePlatform": "Supabase",
+    "deployment": "Vercel",
+    "sourceControl": "GitHub",
+    "testing": "Playwright"
+  },
+  "projectTypes": [
+    "landing-page",
+    "business-website",
+    "portfolio",
+    "ecommerce",
+    "booking-system",
+    "web-app"
+  ],
+  "qualityGates": [
+    "requirements",
+    "architecture",
+    "design",
+    "implementation",
+    "functional-qa",
+    "security",
+    "seo",
+    "performance",
+    "release"
+  ],
+  "automation": {
+    "repositoryInitialization": true,
+    "githubCliOptional": true,
+    "githubActions": true,
+    "browserQaRequired": true,
+    "productionDeployRequiresApproval": true
+  },
+  "integrations": {
+    "github": "optional",
+    "supabase": "optional",
+    "vercel": "optional",
+    "email": "optional",
+    "payments": "project-dependent"
+  },
+  "security": {
+    "allowProductionSecretsInRepository": false,
+    "requireCleanGitBeforeRelease": true,
+    "leastPrivilegeMcp": true
+  }
+}

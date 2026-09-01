@@ -1,0 +1,43 @@
+name: Monovie Factory QA
+
+# This validates the FACTORY repo itself (rules/skills/workflows/scripts),
+# not a client project. There is no package.json at the factory root — the
+# npm build/lint/test steps that used to run here would fail immediately
+# on every push. Client projects get their own qa.yml, copied into their
+# repo from templates/_ci-shared/workflows at project-creation time.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  factory-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Factory preflight
+        run: node scripts/factory-preflight.mjs
+
+      - name: Syntax-check factory scripts and hooks
+        run: |
+          set -e
+          for f in scripts/*.mjs .agents/hooks/*.mjs .agents/plugins/monovie-web-factory/hooks/*.mjs; do
+            echo "Checking $f"
+            node --check "$f"
+          done
+
+      - name: Validate JSON config files
+        run: |
+          set -e
+          for f in factory.config.json PACKAGE-MANIFEST.json .agents/plugins/monovie-web-factory/plugin.json .agents/plugins/monovie-web-factory/hooks.json .agents/mcp_config.example.json .agents/mcp_config.json; do
+            echo "Validating $f"
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))"
+          done

@@ -1,0 +1,33 @@
+version: 2
+updates:
+  # The factory repo root has no package.json (it is Rules/Skills/Workflows/
+  # templates, not an app) — dependency updates apply to the starter
+  # templates that actually ship npm dependencies.
+  - package-ecosystem: npm
+    directory: /templates/landing-page
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /templates/business-website
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /templates/portfolio
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /templates/ecommerce
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /templates/booking-system
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /templates/web-app
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /.github/workflows
+    schedule:
+      interval: monthly

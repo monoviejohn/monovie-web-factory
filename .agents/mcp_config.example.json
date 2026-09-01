@@ -1,0 +1,11 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schema/2025-06-18/mcp.json",
+  "mcpServers": {
+    "example-readonly": {
+      "serverUrl": "https://REPLACE-WITH-A-TRUSTED-MCP-SERVER",
+      "headers": {
+        "Authorization": "Bearer ${MCP_EXAMPLE_TOKEN}"
+      }
+    }
+  }
+}
