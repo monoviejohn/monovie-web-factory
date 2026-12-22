@@ -1,3 +1,6 @@
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
+import { homeSchema } from "@/lib/schema";
 import Link from "next/link";
 import { CalendarCheck, Bell, RotateCcw } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -11,6 +14,7 @@ const points = [
 export default function Home() {
   return (
     <main>
+      <JsonLd data={homeSchema()} />
       <section className="border-b border-border">
         <div className="container grid gap-10 py-20 md:grid-cols-2 md:items-center md:py-28">
           <div>
@@ -43,6 +47,7 @@ export default function Home() {
           ))}
         </div>
       </section>
+      <FaqSection />
     </main>
   );
 }

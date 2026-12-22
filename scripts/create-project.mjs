@@ -76,9 +76,33 @@ copyDir(ciSource, ciDestination);
 
 const projectDoc = path.join(destination, "docs", "PROJECT.md");
 let text = fs.readFileSync(projectDoc, "utf8");
-text = text.replace(/^Business:\s*$/m, `Business: ${client}`);
-text = text.replace(/^Website type:.*$/m, `Website type: ${type}`);
+// Function replacers, not replacement strings: a client name containing
+// `$&`, `$1`, `$$` etc. would otherwise be interpreted as a replacement
+// pattern and corrupt docs/PROJECT.md.
+text = text.replace(/^Business:\s*$/m, () => `Business: ${client}`);
+text = text.replace(/^Website type:.*$/m, () => `Website type: ${type}`);
 fs.writeFileSync(projectDoc, text);
+
+// Ship the AI-search checker with every project so /ai-search and /deploy can run it.
+const checkerSource = path.join(factoryRoot, ".agents", "skills", "ai-search", "scripts", "check-ai-search.mjs");
+if (fs.existsSync(checkerSource)) {
+  fs.mkdirSync(path.join(destination, "scripts"), { recursive: true });
+  fs.copyFileSync(checkerSource, path.join(destination, "scripts", "check-ai-search.mjs"));
+}
+
+// Copy the shared project docs (ARCHITECTURE, CONTENT, DEPLOYMENT, DESIGN,
+// HANDOVER, QA, ...) into docs/ so the rules that read them have something
+// to read. Never overwrite a file that already exists (PROJECT.md in
+// particular is the filled-in, type-specific brief copied above).
+const projectDocsSource = path.join(factoryRoot, "templates", "project");
+const docsDestination = path.join(destination, "docs");
+fs.mkdirSync(docsDestination, { recursive: true });
+for (const entry of fs.readdirSync(projectDocsSource, { withFileTypes: true })) {
+  if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
+  const target = path.join(docsDestination, entry.name);
+  if (entry.name === "PROJECT.md" || fs.existsSync(target)) continue;
+  fs.copyFileSync(path.join(projectDocsSource, entry.name), target);
+}
 
 try {
   execFileSync("git", ["init", "-b", "main"], { cwd: destination, stdio: "inherit" });
@@ -130,4 +154,9 @@ try {
 console.log(`\nCreated project: ${destination}`);
 if (committed) console.log(`Initial commit created.`);
 console.log(`Next: open the folder in Antigravity and run /discover`);
+console.warn(
+  `\nWarning: /discover and the other Monovie workflows only work if the Monovie ` +
+  `plugin is installed. Run \`agy plugin install ${path.join(factoryRoot, ".agents", "plugins", "monovie-web-factory")}\` ` +
+  `(see docs/V1.2-INSTALLATION.md, section 3). Without it, /discover will not be found.`
+);
 console.log(`Optional GitHub push: node scripts/setup-github.mjs --dir "${destination}" --repo "${name}"`);

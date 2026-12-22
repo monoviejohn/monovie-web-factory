@@ -21,10 +21,10 @@ export function BookingForm() {
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
           <Check className="h-5 w-5" />
         </div>
-        <h2 className="font-display text-xl font-semibold">You&apos;re booked</h2>
+        <h2 className="font-display text-xl font-semibold">Request received (demo, not saved)</h2>
         <p className="text-muted-foreground">
-          {selectedDay?.label} at {time} — a confirmation would normally be sent by
-          email or SMS here once this form is wired to a backend.
+          {selectedDay?.label} at {time}: nothing was saved or sent. A confirmation would
+          normally be sent by email or SMS here once this form is wired to a backend.
         </p>
       </div>
     );
@@ -118,17 +118,33 @@ export function BookingForm() {
       <div>
         <h2 className="font-display mb-3 text-lg font-semibold">4. Your details</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <input
-            required
-            placeholder="Full name"
-            className="h-11 rounded-md border border-border bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          />
-          <input
-            required
-            type="email"
-            placeholder="Email"
-            className="h-11 rounded-md border border-border bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          />
+          <div>
+            <label htmlFor="booking-name" className="mb-1.5 block text-sm font-medium">
+              Full name
+            </label>
+            <input
+              id="booking-name"
+              name="name"
+              autoComplete="name"
+              required
+              placeholder="Full name"
+              className="h-11 w-full rounded-md border border-border bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+          </div>
+          <div>
+            <label htmlFor="booking-email" className="mb-1.5 block text-sm font-medium">
+              Email
+            </label>
+            <input
+              id="booking-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              placeholder="Email"
+              className="h-11 w-full rounded-md border border-border bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+          </div>
         </div>
       </div>
 

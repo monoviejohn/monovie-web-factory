@@ -1,9 +1,13 @@
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
+import { homeSchema } from "@/lib/schema";
 import { products } from "@/lib/products";
 import { ProductCard } from "@/components/product-card";
 
 export default function Home() {
   return (
     <main>
+      <JsonLd data={homeSchema()} />
       <section className="container flex flex-col items-start gap-4 py-16 md:py-20">
         <h1 className="font-display max-w-xl text-4xl font-semibold leading-tight md:text-5xl">
           Small-batch pieces, made to be used.
@@ -21,6 +25,7 @@ export default function Home() {
           ))}
         </div>
       </section>
+      <FaqSection />
     </main>
   );
 }

@@ -29,10 +29,16 @@ jobs:
       - name: Syntax-check factory scripts and hooks
         run: |
           set -e
-          for f in scripts/*.mjs .agents/hooks/*.mjs .agents/plugins/monovie-web-factory/hooks/*.mjs; do
+          for f in scripts/*.mjs .agents/hooks/*.mjs .agents/plugins/monovie-web-factory/hooks/*.mjs .agents/skills/*/scripts/*.mjs; do
             echo "Checking $f"
             node --check "$f"
           done
+
+      - name: Safety-gate hook tests
+        run: node scripts/test-hook.mjs
+
+      - name: AI-search checker tests
+        run: node scripts/test-ai-search.mjs
 
       - name: Validate JSON config files
         run: |
