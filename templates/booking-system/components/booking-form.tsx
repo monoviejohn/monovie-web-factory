@@ -3,11 +3,31 @@
 import { useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { services, getUpcomingAvailability } from "@/lib/availability";
+import {
+  BUSINESS_TIMEZONE,
+  services,
+  getUpcomingAvailability
+} from "@/lib/availability";
 import { Button } from "@/components/ui/button";
 
+/*
+ * CLIENT-ONLY DEMO — NOT A BOOKING SYSTEM.
+ *
+ * This form keeps its selection in local React state. It does not save,
+ * send, or reserve a slot. Before going live, replace the submit handler
+ * with a call to a server-side Route Handler (for example
+ * app/api/booking/route.ts) that:
+ *   1. re-reads availability from the authoritative source,
+ *   2. re-checks the slot in the database (see lib/booking-conflict.ts),
+ *   3. inserts the booking and customer details transactionally, and
+ *   4. returns a server-issued confirmation/booking reference.
+ * The client must never be the only check for availability or price.
+ */
 export function BookingForm() {
-  const availability = useMemo(() => getUpcomingAvailability(5), []);
+  const availability = useMemo(
+    () => getUpcomingAvailability(5, new Date(), BUSINESS_TIMEZONE),
+    []
+  );
   const [serviceId, setServiceId] = useState(services[0].id);
   const [date, setDate] = useState(availability[0]?.date);
   const [time, setTime] = useState<string | null>(null);
@@ -35,9 +55,10 @@ export function BookingForm() {
       className="space-y-8"
       onSubmit={(event) => {
         event.preventDefault();
-        // This is a client-only mock: it doesn't persist anywhere yet.
-        // Wire this submit handler to a Route Handler that writes to your
-        // datastore (and checks the slot is still free) before going live.
+        // Client-only mock: this does not persist or reserve anything. Wire
+        // this to the server-side Route Handler described above. The server
+        // must re-check the slot transactionally and write the booking before
+        // returning success.
         setConfirmed(true);
       }}
     >
