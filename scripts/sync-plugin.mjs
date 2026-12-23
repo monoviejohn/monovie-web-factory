@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const factoryRoot = path.resolve(scriptDir, "..");
 
-const SECTIONS = ["rules", "skills", "workflows"];
+const SECTIONS = ["rules", "skills", "workflows", "hooks"];
 const pluginRoot = path.join(factoryRoot, ".agents", "plugins", "monovie-web-factory");
 
 function listFilesRelative(dir) {

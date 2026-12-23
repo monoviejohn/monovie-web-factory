@@ -14,7 +14,7 @@ Written by `/client-review`. Do not send to the client until QA is passing.
 
 ## What the client needs to review or decide
 
-- [ ] Content and copy (anything still marked [PLACEHOLDER])
+- [ ] Content and copy (anything still marked with a placeholder token)
 - [ ] Layout and branding against the agreed `docs/DESIGN.md`
 - [ ] Forms and the primary conversion flow
 - [ ] Legal pages (privacy policy) wording
