@@ -62,15 +62,15 @@ expect("genuine text difference detected", () => {
 
 // ---- Missing files still fail ----
 expect("sync --check fails on missing generated file", () => {
-  const before = fs.readFileSync(path.join(root, ".kilo", "agents", "ui-specialist.md"), "utf8");
-  const tempFile = path.join(root, ".kilo", "agents", "__missing_for_test.md");
+  const target = path.join(root, ".kilo", "agents", "ui-specialist.md");
+  const original = fs.readFileSync(target, "utf8");
   try {
-    fs.writeFileSync(tempFile, before, "utf8");
+    fs.renameSync(target, target + ".bak");
     const result = run([sync, "--check"]);
-    // The sync check should not crash; it should still pass with the file present.
-    assert.equal(result.status, 0, `sync --check failed: ${result.stderr}`);
+    assert.notEqual(result.status, 0, "sync --check should fail when .kilo/agents/ui-specialist.md is missing");
+    assert.ok(result.stderr.includes("missing"), "stderr should mention the missing file");
   } finally {
-    fs.rmSync(tempFile, { force: true });
+    fs.renameSync(target + ".bak", target);
   }
 });
 
