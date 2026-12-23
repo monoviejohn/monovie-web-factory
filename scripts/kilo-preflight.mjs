@@ -28,6 +28,10 @@ function listMarkdown(relative) {
     .sort();
 }
 
+function normalizeText(content) {
+  return content.replace(/\r\n?/g, "\n");
+}
+
 const configPath = path.join(root, ".kilo", "kilo.jsonc");
 try {
   const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
@@ -82,9 +86,15 @@ const sourceRules = listMarkdown(".agents/rules");
 const kiloRules = listMarkdown(".kilo/rules");
 let rulesMatch = true;
 for (const file of sourceRules) {
-  const source = fs.readFileSync(path.join(root, ".agents", "rules", file));
+  const sourcePath = path.join(root, ".agents", "rules", file);
   const targetPath = path.join(root, ".kilo", "rules", file);
-  if (!fs.existsSync(targetPath) || !source.equals(fs.readFileSync(targetPath))) rulesMatch = false;
+  if (!fs.existsSync(targetPath)) {
+    rulesMatch = false;
+    continue;
+  }
+  const source = normalizeText(fs.readFileSync(sourcePath, "utf8"));
+  const target = normalizeText(fs.readFileSync(targetPath, "utf8"));
+  if (source !== target) rulesMatch = false;
 }
 if (rulesMatch && kiloRules.length >= sourceRules.length + 1) pass(`${sourceRules.length} source rules mirrored and Kilo runtime rule present`);
 else fail("all canonical rules mirrored into Kilo rules");
