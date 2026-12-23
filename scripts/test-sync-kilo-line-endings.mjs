@@ -51,7 +51,7 @@ expect("CR-only content normalizes to LF", () => {
   assert.equal(normalizeText("line1\rline2"), normalizeText("line1\nline2"));
 });
 
-expect("gCRLF content is preserved as LF", () => {
+expect("CRLF content is preserved as LF", () => {
   assert.equal(normalizeText("a\r\nb"), normalizeText("a\nb"));
 });
 
@@ -63,14 +63,23 @@ expect("genuine text difference detected", () => {
 // ---- Missing files still fail ----
 expect("sync --check fails on missing generated file", () => {
   const target = path.join(root, ".kilo", "agents", "ui-specialist.md");
-  const original = fs.readFileSync(target, "utf8");
+  const backup = path.join(
+    root,
+    ".kilo",
+    "agents",
+    `ui-specialist.md.bak-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
+  let moved = false;
   try {
-    fs.renameSync(target, target + ".bak");
+    fs.renameSync(target, backup);
+    moved = true;
     const result = run([sync, "--check"]);
     assert.notEqual(result.status, 0, "sync --check should fail when .kilo/agents/ui-specialist.md is missing");
     assert.ok(result.stderr.includes("missing"), "stderr should mention the missing file");
   } finally {
-    fs.renameSync(target + ".bak", target);
+    if (moved && fs.existsSync(backup)) {
+      fs.renameSync(backup, target);
+    }
   }
 });
 
