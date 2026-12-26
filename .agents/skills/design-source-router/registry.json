@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "note": "Check each URL once; some were written from memory.",
+  "inspiration": {
+    "landing": [
+      {"name": "Land-book", "url": "https://land-book.com", "use": "curated landing pages"},
+      {"name": "Lapa Ninja", "url": "https://lapa.ninja", "use": "free, no paywall"},
+      {"name": "Landingfolio", "url": "https://landingfolio.com", "use": "section-level layouts"},
+      {"name": "Godly", "url": "https://godly.website", "use": "motion-heavy"},
+      {"name": "One Page Love", "url": "https://onepagelove.com", "use": "one-pagers"}
+    ],
+    "fullsite": [
+      {"name": "Awwwards", "url": "https://awwwards.com", "use": "filter by industry/page type"},
+      {"name": "Siteinspire", "url": "https://siteinspire.com", "use": "best filtering"},
+      {"name": "DesignRush gallery", "url": "https://www.designrush.com/best-designs/websites/landing-page", "use": "industry filters incl. Medical, E-commerce"},
+      {"name": "Httpster", "url": "https://httpster.net", "use": "minimal"}
+    ],
+    "app": [
+      {"name": "Mobbin", "url": "https://mobbin.com", "use": "shipped product flows"},
+      {"name": "Refero", "url": "https://refero.design", "use": "shipped UI"},
+      {"name": "Collect UI", "url": "https://collectui.com", "use": "single components"}
+    ]
+  },
+  "components": {
+    "default": {"primary": "shadcn/ui", "ns": "@shadcn"},
+    "landing": {"primary": "shadcn/ui", "accent": "Magic UI or Aceternity UI", "ns": "@aceternity"},
+    "app": {"primary": "shadcn/ui", "accent": "ReUI", "ns": null}
+  },
+  "industryHints": {
+    "healthcare": "Use DesignRush Medical & Pharmacy filter; prioritise clarity and WCAG 2.1 AA.",
+    "ecommerce": "Use Awwwards E-Commerce filter.",
+    "realestate": "Use DesignRush Real Estate filter."
+  },
+  "typeColor": ["https://typewolf.com", "https://coolors.co"]
+}
