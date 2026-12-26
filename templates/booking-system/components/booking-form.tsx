@@ -3,11 +3,31 @@
 import { useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { services, getUpcomingAvailability } from "@/lib/availability";
+import {
+  BUSINESS_TIMEZONE,
+  services,
+  getUpcomingAvailability
+} from "@/lib/availability";
 import { Button } from "@/components/ui/button";
 
+/*
+ * CLIENT-ONLY DEMO — NOT A BOOKING SYSTEM.
+ *
+ * This form keeps its selection in local React state. It does not save,
+ * send, or reserve a slot. Before going live, replace the submit handler
+ * with a call to a server-side Route Handler (for example
+ * app/api/booking/route.ts) that:
+ *   1. re-reads availability from the authoritative source,
+ *   2. re-checks the slot in the database (see lib/booking-conflict.ts),
+ *   3. inserts the booking and customer details transactionally, and
+ *   4. returns a server-issued confirmation/booking reference.
+ * The client must never be the only check for availability or price.
+ */
 export function BookingForm() {
-  const availability = useMemo(() => getUpcomingAvailability(5), []);
+  const availability = useMemo(
+    () => getUpcomingAvailability(5, new Date(), BUSINESS_TIMEZONE),
+    []
+  );
   const [serviceId, setServiceId] = useState(services[0].id);
   const [date, setDate] = useState(availability[0]?.date);
   const [time, setTime] = useState<string | null>(null);
@@ -21,10 +41,10 @@ export function BookingForm() {
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
           <Check className="h-5 w-5" />
         </div>
-        <h2 className="font-display text-xl font-semibold">You&apos;re booked</h2>
+        <h2 className="font-display text-xl font-semibold">Request received (demo, not saved)</h2>
         <p className="text-muted-foreground">
-          {selectedDay?.label} at {time} — a confirmation would normally be sent by
-          email or SMS here once this form is wired to a backend.
+          {selectedDay?.label} at {time}: nothing was saved or sent. A confirmation would
+          normally be sent by email or SMS here once this form is wired to a backend.
         </p>
       </div>
     );
@@ -35,9 +55,10 @@ export function BookingForm() {
       className="space-y-8"
       onSubmit={(event) => {
         event.preventDefault();
-        // This is a client-only mock: it doesn't persist anywhere yet.
-        // Wire this submit handler to a Route Handler that writes to your
-        // datastore (and checks the slot is still free) before going live.
+        // Client-only mock: this does not persist or reserve anything. Wire
+        // this to the server-side Route Handler described above. The server
+        // must re-check the slot transactionally and write the booking before
+        // returning success.
         setConfirmed(true);
       }}
     >
@@ -118,17 +139,33 @@ export function BookingForm() {
       <div>
         <h2 className="font-display mb-3 text-lg font-semibold">4. Your details</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <input
-            required
-            placeholder="Full name"
-            className="h-11 rounded-md border border-border bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          />
-          <input
-            required
-            type="email"
-            placeholder="Email"
-            className="h-11 rounded-md border border-border bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          />
+          <div>
+            <label htmlFor="booking-name" className="mb-1.5 block text-sm font-medium">
+              Full name
+            </label>
+            <input
+              id="booking-name"
+              name="name"
+              autoComplete="name"
+              required
+              placeholder="Full name"
+              className="h-11 w-full rounded-md border border-border bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+          </div>
+          <div>
+            <label htmlFor="booking-email" className="mb-1.5 block text-sm font-medium">
+              Email
+            </label>
+            <input
+              id="booking-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              placeholder="Email"
+              className="h-11 w-full rounded-md border border-border bg-background px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+          </div>
         </div>
       </div>
 

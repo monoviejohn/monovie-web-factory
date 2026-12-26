@@ -1,0 +1,8 @@
+{
+  "name": "monovie-web-factory-kilo-config",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@kilocode/plugin": "7.11.2"
+  }
+}

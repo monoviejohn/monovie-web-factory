@@ -23,6 +23,7 @@ const name = get("--name");
 const type = get("--type") || "business-website";
 const root = path.resolve(factoryRoot, get("--root") || "../client-projects");
 const skipInstall = args.includes("--skip-install");
+const agentTarget = get("--agent-target") || "antigravity";
 
 const validTypes = new Set([
   "landing-page",
@@ -33,9 +34,9 @@ const validTypes = new Set([
   "web-app"
 ]);
 
-if (!name || !client || !validTypes.has(type)) {
+if (!name || !client || !validTypes.has(type) || !["antigravity", "kilo"].includes(agentTarget)) {
   console.error(
-    "Usage: node scripts/create-project.mjs --name <slug> --client <name> --type <landing-page|business-website|portfolio|ecommerce|booking-system|web-app> [--root <dir>] [--skip-install]"
+    "Usage: node scripts/create-project.mjs --name <slug> --client <name> --type <landing-page|business-website|portfolio|ecommerce|booking-system|web-app> [--root <dir>] [--skip-install] [--agent-target <antigravity|kilo>]"
   );
   process.exit(1);
 }
@@ -66,6 +67,72 @@ function copyDir(src, dst) {
 const template = path.join(factoryRoot, "templates", type);
 copyDir(template, destination);
 
+// Kilo mode creates a self-contained client workspace. The factory's
+// Antigravity-compatible .agents assets remain the canonical source of truth,
+// while Kilo receives its own native instructions, agents, slash commands,
+// rules, MCP config and safety plugin. Only an explicit allowlist of safe,
+// machine-agnostic files is copied into generated projects. Never copy
+// node_modules, agent-manager.json, local sessions, credentials, .env files,
+// or any machine-specific state.
+const KILO_ALLOWLIST = [
+  "kilo.jsonc",
+  "package.json",
+  "package-lock.json",
+  "agents",
+  "commands",
+  "rules",
+  "plugin"
+];
+
+function copyKiloAllowlist(srcRoot, dstRoot) {
+  fs.mkdirSync(dstRoot, { recursive: true });
+  for (const entry of KILO_ALLOWLIST) {
+    const s = path.join(srcRoot, entry);
+    const d = path.join(dstRoot, entry);
+    if (!fs.existsSync(s)) continue;
+    if (fs.lstatSync(s).isDirectory()) copyDir(s, d);
+    else fs.copyFileSync(s, d);
+  }
+  // Sanitize MCP config: generated projects start with an empty, credential-free
+  // server map; clients populate it themselves per project.
+  fs.mkdirSync(dstRoot, { recursive: true });
+  fs.writeFileSync(
+    path.join(dstRoot, "mcp_config.json"),
+    JSON.stringify({ mcpServers: {} }, null, 2)
+  );
+}
+
+function copyAgentsAllowlist(srcRoot, dstRoot) {
+  const sections = ["rules", "skills", "workflows", "agents"];
+  for (const section of sections) {
+    const s = path.join(srcRoot, ".agents", section);
+    const d = path.join(dstRoot, ".agents", section);
+    if (!fs.existsSync(s)) continue;
+    copyDir(s, d);
+  }
+  // Copy the canonical safety hook (not the whole hooks dir, which may contain
+  // non-sync'd or machine-specific content).
+  const hookSrc = path.join(srcRoot, ".agents", "hooks", "safety-gate.mjs");
+  const hookDstDir = path.join(dstRoot, ".agents", "hooks");
+  if (fs.existsSync(hookSrc)) {
+    fs.mkdirSync(hookDstDir, { recursive: true });
+    fs.copyFileSync(hookSrc, path.join(hookDstDir, "safety-gate.mjs"));
+  }
+}
+
+if (agentTarget === "kilo") {
+  copyKiloAllowlist(path.join(factoryRoot, ".kilo"), path.join(destination, ".kilo"));
+  copyAgentsAllowlist(factoryRoot, destination);
+  fs.mkdirSync(path.join(destination, "scripts"), { recursive: true });
+  for (const script of ["sync-kilo.mjs", "kilo-preflight.mjs", "test-kilo-plugin.mjs", "test-hook.mjs"]) {
+    fs.copyFileSync(path.join(factoryRoot, "scripts", script), path.join(destination, "scripts", script));
+  }
+  fs.copyFileSync(
+    path.join(factoryRoot, "templates", "global", "AGENTS.md"),
+    path.join(destination, "AGENTS.md")
+  );
+}
+
 // Every generated project ships with its own CI (previously the GitHub
 // Actions workflows only existed at the factory root, which has no
 // package.json to build — and copyDir() never pulled them into new
@@ -76,9 +143,41 @@ copyDir(ciSource, ciDestination);
 
 const projectDoc = path.join(destination, "docs", "PROJECT.md");
 let text = fs.readFileSync(projectDoc, "utf8");
-text = text.replace(/^Business:\s*$/m, `Business: ${client}`);
-text = text.replace(/^Website type:.*$/m, `Website type: ${type}`);
+// Function replacers, not replacement strings: a client name containing
+// `$&`, `$1`, `$$` etc. would otherwise be interpreted as a replacement
+// pattern and corrupt docs/PROJECT.md.
+text = text.replace(/^Business:\s*$/m, () => `Business: ${client}`);
+text = text.replace(/^Website type:.*$/m, () => `Website type: ${type}`);
 fs.writeFileSync(projectDoc, text);
+
+// Ship the AI-search checker with every project so /ai-search and /deploy can run it.
+const checkerSource = path.join(factoryRoot, ".agents", "skills", "ai-search", "scripts", "check-ai-search.mjs");
+if (fs.existsSync(checkerSource)) {
+  fs.mkdirSync(path.join(destination, "scripts"), { recursive: true });
+  fs.copyFileSync(checkerSource, path.join(destination, "scripts", "check-ai-search.mjs"));
+}
+
+// Ship the placeholder scanner with every project so QA can run the release
+// gate locally before handover.
+const placeholderCheckerSource = path.join(factoryRoot, "scripts", "check-placeholders.mjs");
+if (fs.existsSync(placeholderCheckerSource)) {
+  fs.mkdirSync(path.join(destination, "scripts"), { recursive: true });
+  fs.copyFileSync(placeholderCheckerSource, path.join(destination, "scripts", "check-placeholders.mjs"));
+}
+
+// Copy the shared project docs (ARCHITECTURE, CONTENT, DEPLOYMENT, DESIGN,
+// HANDOVER, QA, ...) into docs/ so the rules that read them have something
+// to read. Never overwrite a file that already exists (PROJECT.md in
+// particular is the filled-in, type-specific brief copied above).
+const projectDocsSource = path.join(factoryRoot, "templates", "project");
+const docsDestination = path.join(destination, "docs");
+fs.mkdirSync(docsDestination, { recursive: true });
+for (const entry of fs.readdirSync(projectDocsSource, { withFileTypes: true })) {
+  if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
+  const target = path.join(docsDestination, entry.name);
+  if (entry.name === "PROJECT.md" || fs.existsSync(target)) continue;
+  fs.copyFileSync(path.join(projectDocsSource, entry.name), target);
+}
 
 try {
   execFileSync("git", ["init", "-b", "main"], { cwd: destination, stdio: "inherit" });
@@ -129,5 +228,16 @@ try {
 
 console.log(`\nCreated project: ${destination}`);
 if (committed) console.log(`Initial commit created.`);
-console.log(`Next: open the folder in Antigravity and run /discover`);
+if (agentTarget === "kilo") {
+  console.log(`Next: open the folder in VS Code with Kilo Code and start a fresh session.`);
+  console.log(`Kilo agents, commands, rules, Playwright MCP config, safety plugin and Monovie skills were copied.`);
+  console.log(`Verify with: node scripts/kilo-preflight.mjs`);
+} else {
+  console.log(`Next: open the folder in Antigravity and run /discover`);
+  console.warn(
+    `\nWarning: /discover and the other Monovie workflows only work if the Monovie ` +
+    `plugin is installed. Run \`agy plugin install ${path.join(factoryRoot, ".agents", "plugins", "monovie-web-factory")}\` ` +
+    `(see docs/V1.2-INSTALLATION.md, section 3). Without it, /discover will not be found.`
+  );
+}
 console.log(`Optional GitHub push: node scripts/setup-github.mjs --dir "${destination}" --repo "${name}"`);
