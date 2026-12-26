@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { CartProvider } from "@/lib/cart-context";
 import { CartButton } from "@/components/cart-button";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
@@ -17,6 +18,7 @@ const body = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Storefront Starter — Monovie Web Factory",
   description: "A small-batch storefront starter with cart and checkout wiring points."
 };

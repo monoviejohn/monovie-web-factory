@@ -1,3 +1,6 @@
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
+import { homeSchema } from "@/lib/schema";
 import { MapPin, Phone, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -26,6 +29,7 @@ const hours = [
 export default function Home() {
   return (
     <main>
+      <JsonLd data={homeSchema()} />
       <section className="border-b border-border">
         <div className="container grid gap-10 py-20 md:grid-cols-2 md:items-center md:py-28">
           <div>
@@ -104,6 +108,7 @@ export default function Home() {
           </dl>
         </div>
       </section>
+      <FaqSection />
     </main>
   );
 }
