@@ -1,4 +1,4 @@
-# Monovie Web Factory v1.2.0 — Connected Factory
+# Monovie Web Factory v1.2.1 — Connected Factory
 
 Monovie Web Factory is a reusable production system for building websites and web applications
 with Google Antigravity.
@@ -45,6 +45,22 @@ authenticated separately.
 7. Run the resulting `/discover`, `/architect`, `/design`, `/build`, `/qa` pipeline.
 8. Push to GitHub and deploy only after release gates pass.
 
+## AI search, privacy and tests (v1.2.1)
+
+- `/ai-search` (skill `ai-search`, rule `09-ai-search.md`) is a release gate for search and AI-assistant
+  findability. Required: crawler access, sitemap, indexability, valid JSON-LD matching the visible
+  content, a visible FAQ and a recorded Search Console "Settings > Search generative AI" result.
+  `/llms.txt` and markdown mirrors are recommended extras and only warn. The checker is
+  `.agents/skills/ai-search/scripts/check-ai-search.mjs`; `create-project` copies it into each project.
+- The `privacy` skill covers the privacy policy page, form consent checkbox and the optional cookie
+  banner (`NEXT_PUBLIC_COOKIE_BANNER=true` for contract Addendum B). `templates/landing-page` is the
+  reference implementation.
+- Every template ships `npm run test:a11y` (axe-core via Playwright) for WCAG 2.1 AA.
+- Factory tests (also run in CI):
+  - `node scripts/test-hook.mjs` tests the safety-gate hook (source and plugin copy).
+  - `node scripts/test-ai-search.mjs` tests the AI-search checker against a mock site.
+- See `CHANGELOG.md` for the full list of changes.
+
 ## Keeping the plugin copy in sync
 
 `.agents/rules`, `.agents/skills`, and `.agents/workflows` are mirrored into
@@ -55,6 +71,10 @@ there's no automatic sync — edit the source directories, then run:
 
 `node scripts/factory-preflight.mjs` checks for drift between the two and
 fails if they're out of sync; run the sync command above to fix it.
+
+Hooks (`.agents/hooks/safety-gate.mjs`) are not covered by the sync script. After editing the hook,
+copy it to `.agents/plugins/monovie-web-factory/hooks/safety-gate.mjs`; `node scripts/test-hook.mjs`
+tests both copies and fails if they diverge in behaviour.
 
 ## Version lineage
 

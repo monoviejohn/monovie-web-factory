@@ -3,8 +3,12 @@
 ## Automated Checks
 - Type check:
 - Lint:
-- Tests:
+- Unit tests:
 - Production build:
+- Placeholder content scan (`scripts/check-placeholders.mjs`):
+- Accessibility (`npm run test:a11y`, axe-core via Playwright):
+- End-to-end (`npx playwright test tests/e2e.spec.ts`):
+- AI-search (`node scripts/check-ai-search.mjs http://localhost:3000`):
 
 ## Browser Checks
 - Home:

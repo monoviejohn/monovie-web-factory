@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { Sidebar } from "@/components/sidebar";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const body = Inter({
@@ -15,6 +16,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Ops Dashboard Starter — Monovie Web Factory",
   description: "An internal dashboard app shell with sidebar navigation and stat cards."
 };

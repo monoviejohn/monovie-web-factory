@@ -1,6 +1,6 @@
 ---
 name: qa-release
-description: Performs release-oriented testing, browser QA, security, SEO and performance checks.
+description: Performs release-oriented testing, browser QA, security, SEO, AI-search (`/ai-search`) and performance checks.
 subagent: true
 ---
 

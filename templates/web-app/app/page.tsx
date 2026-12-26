@@ -1,3 +1,6 @@
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
+import { homeSchema } from "@/lib/schema";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
@@ -25,6 +28,7 @@ const statusStyles: Record<string, string> = {
 export default function Home() {
   return (
     <main className="flex-1 px-6 py-8">
+      <JsonLd data={homeSchema()} />
       <h1 className="text-lg font-semibold">Overview</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         A snapshot of the numbers that matter this month.
@@ -84,6 +88,7 @@ export default function Home() {
           </table>
         </CardContent>
       </Card>
+      <FaqSection />
     </main>
   );
 }

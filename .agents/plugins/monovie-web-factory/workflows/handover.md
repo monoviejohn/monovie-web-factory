@@ -16,3 +16,6 @@ Creates the final project documentation package.
 5. Inventory credential locations without writing secret values.
 6. Record known limitations and recommended next steps.
 7. Confirm Git repository and production URL.
+8. Confirm the required `/ai-search` checks passed against the production URL and that
+   `docs/SEO.md` records the Search Console "Settings > Search generative AI" result
+   (Include, Inherit - <effective value>, or a dated Not available reason).

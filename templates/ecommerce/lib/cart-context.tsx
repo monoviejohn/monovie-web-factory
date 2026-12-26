@@ -1,5 +1,17 @@
 "use client";
 
+/*
+ * LOCALSTORAGE IS A UI CACHE ONLY — NOT THE SOURCE OF TRUTH.
+ *
+ * This context persists the raw line list (slug + quantity) to localStorage
+ * so the cart survives a page refresh. It must never be treated as the
+ * authority for prices, totals, stock or orders. Recompute prices from the
+ * authoritative catalog (lib/products.ts) for display, and recompute and
+ * validate totals on the server with lib/server-cart.ts before creating a
+ * checkout session or order. Never send localStorage contents to a payment
+ * provider as the price authority.
+ */
+
 import {
   createContext,
   useContext,
@@ -20,6 +32,7 @@ type CartAction =
   | { type: "setQuantity"; slug: string; quantity: number }
   | { type: "hydrate"; lines: CartLine[] };
 
+// UI cache key only. Never use these stored values as pricing or order authority.
 const STORAGE_KEY = "cart";
 
 function reducer(state: CartState, action: CartAction): CartState {
@@ -70,6 +83,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored) {
+      // The stored value is untrusted UI cache. Hydrate it for display, then let
+      // the server re-validate quantities and totals before checkout.
       try {
         dispatch({ type: "hydrate", lines: JSON.parse(stored) });
       } catch {
