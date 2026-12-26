@@ -51,6 +51,10 @@ function markdownFiles(directory) {
     .sort();
 }
 
+function normalizeText(content) {
+  return content.replace(/\r\n?/g, "\n");
+}
+
 function parseFrontmatter(content, file) {
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!match) throw new Error(`Missing or invalid YAML frontmatter: ${file}`);
@@ -217,19 +221,20 @@ function convertWorkflow(content, file) {
 
 function addExpected(relativePath, content) {
   const destination = path.join(root, relativePath);
+  const normalized = normalizeText(content);
   if (checkOnly) {
     if (!fs.existsSync(destination)) {
       failures.push(`missing: ${relativePath}`);
       return;
     }
-    const actual = fs.readFileSync(destination, "utf8");
-    if (actual !== content) failures.push(`out of date: ${relativePath}`);
+    const actual = normalizeText(fs.readFileSync(destination, "utf8"));
+    if (actual !== normalized) failures.push(`out of date: ${relativePath}`);
     return;
   }
 
   fs.mkdirSync(path.dirname(destination), { recursive: true });
-  if (!fs.existsSync(destination) || fs.readFileSync(destination, "utf8") !== content) {
-    fs.writeFileSync(destination, content, "utf8");
+  if (!fs.existsSync(destination) || normalizeText(fs.readFileSync(destination, "utf8")) !== normalized) {
+    fs.writeFileSync(destination, normalized, "utf8");
     writes.push(relativePath);
   }
 }
