@@ -61,7 +61,7 @@ function containsSecretEnvReference(command) {
 function runCanonicalSafetyGate(command) {
   if (!command.trim()) return;
   const payload = JSON.stringify({ toolCall: { args: { CommandLine: command } } });
-  const result = spawnSync(process.execPath, [canonicalSafetyHook], {
+  const result = spawnSync("node", [canonicalSafetyHook], {
     input: payload,
     encoding: "utf8",
     timeout: 2500,
@@ -71,6 +71,12 @@ function runCanonicalSafetyGate(command) {
   if (result.error || result.status !== 0) {
     throw new Error(
       `Monovie safety gate could not verify this command (${result.error?.message ?? `exit ${result.status}`}). The command was blocked; check Node.js and the canonical .agents/hooks/safety-gate.mjs file.`
+    );
+  }
+
+  if (!result.stdout?.trim()) {
+    throw new Error(
+      `Monovie safety gate got no output from the hook (runtime: ${process.execPath}). The command was blocked.`
     );
   }
 

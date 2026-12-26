@@ -34,4 +34,21 @@ await expectBlocked("shell cat .env", "bash", { command: "cat .env" });
 await expectAllowed("read .env.example", "read", { filePath: ".env.example" });
 await expectAllowed("shell cat .env.local.example", "bash", { command: "cat .env.local.example" });
 
-console.log(`\nKilo plugin tests: ${passed}/10 passed`);
+// Test: plugin must not depend on process.execPath to spawn the canonical hook.
+// With the old code, setting process.execPath to a nonexistent path made the
+// hook spawn fail and the command was blocked. With "node" hardcoded, pwd runs.
+async function testSpawnUsesNode() {
+  const originalExecPath = process.execPath;
+  process.execPath = "nonexistent-path";
+  try {
+    await before({ tool: "bash" }, { args: { command: "pwd" } });
+    passed++;
+    console.log("PASS  pwd allowed even with non-Node process.execPath");
+  } finally {
+    process.execPath = originalExecPath;
+  }
+}
+
+await testSpawnUsesNode();
+
+console.log(`\nKilo plugin tests: ${passed}/11 passed`);
