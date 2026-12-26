@@ -16,6 +16,12 @@ You are working in a client project created by Monovie Web Factory. The files in
 - Update the relevant `docs/` handover, QA, SEO, security, performance and deployment records when the implementation changes.
 - Never claim that a check, integration, deployment or fix succeeded unless its output was observed.
 
+## Design handoff enforcement
+
+- Before implementing or modifying any UI, verify `docs/DESIGN-HANDOFF.md` exists, its `status` is `approved`, and its `design_version` matches the version referenced in the project. If the handoff is missing or not approved, stop and request human re-approval before any UI work.
+- Consume `docs/DESIGN-HANDOFF.md` and `docs/tokens.json` as the single source of truth for approved design; do not re-invent or override approved designs. Material design deviations require explicit human re-approval recorded in `docs/DESIGN-HANDOFF.md`.
+- `qa-release` must validate built pages against `docs/DESIGN-HANDOFF.md` using `@playwright/mcp` at viewports `390x844`, `768x1024`, `1440x900`, and `1920x1080`, plus `npm run test:a11y` and `tests/e2e.spec.ts` where available. Report any viewport or accessibility failure as a release blocker.
+
 ## Security and privacy
 - Never read, print, expose, commit or transmit real `.env` files, API keys, tokens, passwords, service-role keys, personal information or customer data.
 - Use `.env.example` and documented variable names instead of real secret values.

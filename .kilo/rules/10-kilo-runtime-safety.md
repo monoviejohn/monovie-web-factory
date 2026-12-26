@@ -9,3 +9,9 @@
 - Prefer least-privilege MCP servers and scoped non-production credentials. Keep production credentials out of the agent's environment.
 - Use Agent Manager Git worktrees for parallel agents that may modify the same repository. Review every worktree diff before merging.
 - Do not claim that an agent, MCP server, test, browser check, deployment or quality gate worked unless it was actually run and its result was observed.
+
+## Design handoff enforcement (Kilo Code)
+
+- Before implementing or modifying any UI, `lead-web-producer`, `ui-specialist`, and `backend-integrations` must verify `docs/DESIGN-HANDOFF.md` exists, its `status` is `approved`, and its `design_version` matches the version referenced in the project. If the handoff is missing or not approved, stop and request human re-approval before any UI work.
+- Consume `docs/DESIGN-HANDOFF.md` and `docs/tokens.json` as the single source of truth for approved design; do not re-invent or override approved designs. Material design deviations require explicit human re-approval recorded in `docs/DESIGN-HANDOFF.md`.
+- `qa-release` must validate built pages against `docs/DESIGN-HANDOFF.md` using `@playwright/mcp` at viewports `390x844`, `768x1024`, `1440x900`, and `1920x1080`, plus `npm run test:a11y` and `tests/e2e.spec.ts` where available. Report any viewport or accessibility failure as a release blocker.
