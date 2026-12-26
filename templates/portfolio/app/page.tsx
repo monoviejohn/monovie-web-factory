@@ -1,3 +1,6 @@
+import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
+import { homeSchema } from "@/lib/schema";
 const projects = [
   { title: "Riverside House", year: "2025", tag: "Interiors" },
   { title: "Adaeze — brand identity", year: "2024", tag: "Branding" },
@@ -8,6 +11,7 @@ const projects = [
 export default function Home() {
   return (
     <main>
+      <JsonLd data={homeSchema()} />
       <header className="container flex items-center justify-between py-8">
         <span className="font-display text-xl italic">Your Name</span>
         <nav className="flex gap-6 text-sm text-muted-foreground">
@@ -67,6 +71,7 @@ export default function Home() {
           </a>
         </div>
       </section>
+      <FaqSection />
     </main>
   );
 }

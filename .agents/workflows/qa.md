@@ -17,5 +17,10 @@ Runs the full pre-release quality gate.
 6. Apply `security-audit`.
 7. Check broken routes and links.
 8. Check forms and primary user flows.
-9. Create/update `docs/QA.md`.
-10. Do not mark PASS if a critical test fails.
+9. Check legal pages: privacy policy (and terms where applicable) must be real and linked
+   from the footer and from any form, or be flagged as a blocker in `docs/QA.md`.
+10. Check for placeholder content: search the source and rendered pages for
+    `[PLACEHOLDER]`, `[Client]`, lorem ipsum, and placeholder imagery. Any hit at handover is
+    a FAIL.
+11. Create/update `docs/QA.md`.
+12. Do not mark PASS if a critical test fails.

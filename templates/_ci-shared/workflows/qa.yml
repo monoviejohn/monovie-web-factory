@@ -5,20 +5,35 @@ on:
   push:
     branches: [main]
 
+# Phase 3 gates:
+# - axe-core/Playwright accessibility (npm run test:a11y)
+# - Playwright critical-path e2e (tests/e2e.spec.ts)
+# - AI-search release gate (check-ai-search.mjs against the local build)
+# The placeholder scanner (scripts/check-placeholders.mjs) is a pre-release manual
+# gate: the project docs scaffolds intentionally contain placeholder markers, so a
+# required PR step would fail every new project until the client confirms content.
+
 jobs:
   quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Require package-lock.json
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::package-lock.json is missing. Run 'npm install' locally and commit the lockfile; CI uses 'npm ci', which requires it."
+            exit 1
+          fi
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - run: npm ci || npm install
+      - run: npm ci
 
       - name: Type check
         run: npm run typecheck --if-present
@@ -30,4 +45,52 @@ jobs:
         run: npm test --if-present
 
       - name: Production build
+        env:
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
         run: npm run build
+
+      - name: Start production server for browser and AI-search gates
+        env:
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+        run: |
+          nohup npm start > /tmp/monovie-server.log 2>&1 &
+          echo $! > /tmp/monovie-server.pid
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/robots.txt >/dev/null 2>&1; then
+              echo "Production server is ready on http://localhost:3000."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Production server did not become ready on http://localhost:3000."
+          cat /tmp/monovie-server.log
+          exit 1
+
+      - name: Accessibility (axe-core / Playwright)
+        # Command: npm run test:a11y  (playwright test tests/a11y.spec.ts)
+        # Uses @axe-core/playwright and @playwright/test from devDependencies,
+        # installed by the npm ci step above. This step does not install packages.
+        # A11Y_BASE_URL reuses the production server started above instead of
+        # building and starting a second server.
+        env:
+          A11Y_BASE_URL: http://localhost:3000
+        run: npm run test:a11y
+
+      - name: End-to-end tests (Playwright)
+        # Command: npx playwright test tests/e2e.spec.ts
+        # Critical flows: home page loads and navigation reaches an internal
+        # route or in-page anchor. Reuses the running production server.
+        # This step does not install packages; @playwright/test comes from
+        # devDependencies and the browser binary must be available to the runner.
+        env:
+          A11Y_BASE_URL: http://localhost:3000
+        run: npx playwright test tests/e2e.spec.ts
+
+      - name: AI-search release gate (local production build)
+        # Command: node scripts/check-ai-search.mjs http://localhost:3000
+        # Required checks: crawler access, sitemap, indexability, JSON-LD,
+        # visible FAQ, and no placeholder content in rendered HTML.
+        # Search Console evidence is MANUAL at this stage. The post-deploy live
+        # gate re-runs the checker with --docs docs/SEO.md after the client has
+        # recorded the Search generative AI result.
+        run: node scripts/check-ai-search.mjs http://localhost:3000
